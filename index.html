@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sonder - متجر الفخامة</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <style> 
+        :root {
+            --sonder-red: #7A0006; /* اللون الجديد المطلوب */
+            --deep-black: #050505; /* أسود أعمق */
+        }
+
+        body { 
+            font-family: 'Cairo', sans-serif; 
+            background-color: var(--deep-black); 
+            color: white;
+            margin: 0;
+        }
+
+        /* الشريط العلوي باللون الجديد */
+        .nav-red {
+            background-color: var(--sonder-red);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
+        }
+
+        .admin-card {
+            background-color: #0f0f0f;
+            border: 1px solid #1a1a1a;
+        }
+
+        /* كرت المنتج */
+        .product-card {
+            background-color: #0f0f0f;
+            border: 1px solid #1a1a1a;
+            transition: 0.4s ease;
+        }
+        .product-card:hover {
+            border-color: var(--sonder-red);
+            transform: translateY(-5px);
+        }
+
+        /* الأزرار باللون الجديد */
+        .btn-sonder {
+            background-color: var(--sonder-red);
+            transition: 0.3s;
+        }
+        .btn-sonder:hover {
+            filter: brightness(1.2);
+            transform: scale(1.02);
+        }
+
+        .text-sonder { color: var(--sonder-red); }
+        .border-sonder { border-color: var(--sonder-red); }
+
+        input, select { 
+            background-color: #000 !important; 
+            border: 1px solid #222 !important;
+            color: white !important;
+            outline: none;
+        }
+        input:focus { border-color: var(--sonder-red) !important; }
+
+        /* سكرول بار أنيق */
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: #000; }
+        ::-webkit-scrollbar-thumb { background: var(--sonder-red); }
+    </style>
+</head>
+<body>
+
+    <nav class="nav-red text-white p-4 sticky top-0 z-50">
+        <div class="container mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <img src="رابط_شعارك_هنا" alt="Logo" class="h-10 w-auto object-contain" onerror="this.style.display='none'">
+                <h1 class="text-2xl font-black tracking-tighter uppercase italic">SONDER<span class="text-white/40">.</span></h1>
+            </div>
+            <div class="flex gap-2">
+                <button onclick="showSection('customer')" class="px-5 py-1.5 text-sm bg-black/20 rounded-lg font-bold hover:bg-black/40 transition">المتجر</button>
+                <button onclick="checkAdminPassword()" class="px-5 py-1.5 text-sm bg-white text-black rounded-lg font-bold hover:bg-gray-100 transition shadow-lg">الإدارة 🔐</button>
+            </div>
+        </div>
+    </nav>
+
+    <section id="customer-section" class="container mx-auto p-4">
+        <div class="admin-card p-6 rounded-2xl mb-8 flex justify-between items-center border-r-4 border-sonder">
+            <div>
+                <p class="text-zinc-500 text-xs font-bold uppercase tracking-widest">إجمالي السلة</p>
+                <p class="text-white font-black text-3xl"><span class="currency-symbol">$</span><span id="cart-total">0</span></p>
+            </div>
+            <button onclick="openOrderModal()" id="btn-order" class="hidden btn-sonder text-white px-10 py-4 rounded-xl font-black shadow-2xl animate-pulse">إتمام الطلب 🛍️</button>
+        </div>
+        
+        <div id="products-list" class="grid grid-cols-2 md:grid-cols-4 gap-6"></div>
+    </section>
+
+    <section id="admin-section" class="container mx-auto p-4 hidden">
+        <div class="flex justify-between items-center mb-10 p-4 border-b border-zinc-900">
+            <h2 class="text-2xl font-black italic uppercase text-sonder tracking-tighter">Control Hub</h2>
+            <div class="flex gap-3">
+                <button onclick="changePasswordUI()" class="text-xs text-zinc-600">تعديل الرمز</button>
+                <button onclick="clearEverything()" class="bg-red-950/20 text-red-700 px-4 py-2 rounded-lg text-xs font-bold border border-red-900/20">تصفير الذاكرة</button>
+            </div>
+        </div>
+
+        <div class="admin-card p-8 rounded-3xl mb-10 border-t-2 border-sonder">
+            <h3 class="font-bold mb-6 text-xl text-white italic">نشر قطعة جديدة</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <input id="p-name" type="text" placeholder="اسم المنتج" class="p-4 rounded-xl">
+                <input id="p-price" type="number" placeholder="السعر الرقمي" class="p-4 rounded-xl">
+                <input id="p-sizes" type="text" placeholder="المقاسات المتاحة (S, M, L...)" class="p-4 rounded-xl col-span-full">
+                <input id="p-img1" type="text" placeholder="رابط الصورة المباشر" class="p-4 rounded-xl col-span-full">
+                <button onclick="adminAddProduct()" class="col-span-full btn-sonder text-white py-5 rounded-2xl font-black text-lg uppercase">إضافة للمخزن</button>
+            </div>
+
+            <div class="mt-8 pt-6 border-t border-zinc-900 flex items-center justify-between">
+                <span class="text-zinc-500 font-bold">عملة المتجر:</span>
+                <select id="admin-currency-select" onchange="updateCurrencySetting()" class="bg-black text-sonder font-black p-2 rounded-lg border-none outline-none">
+                    <option value="$">دولار ($)</option>
+                    <option value="ج.م">جنية مصري (ج.م)</option>
+                    <option value="ر.س">ريال سعودي (ر.س)</option>
+                    <option value="د.إ">درهم إماراتي (د.إ)</option>
+                </select>
+            </div>
+        </div>
+
+        <div id="orders-list" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+    </section>
+
+    <div id="product-modal" class="fixed inset-0 bg-black/98 hidden flex items-center justify-center p-4 z-[110] backdrop-blur-lg">
+        <div class="admin-card p-8 rounded-[40px] w-full max-w-md relative border border-white/5 shadow-2xl">
+            <button onclick="closeProductModal()" class="absolute top-6 left-6 text-zinc-600 text-2xl hover:text-white transition">✕</button>
+            <div id="modal-images" class="flex justify-center mb-6"></div>
+            <h2 id="modal-name" class="text-3xl font-black mb-2 text-center italic uppercase"></h2>
+            <p class="text-2xl text-sonder font-black mb-6 text-center italic">
+                <span class="currency-symbol">$</span><span id="modal-price"></span>
+            </p>
+            
+            <div class="mb-8 p-4 bg-black/50 rounded-2xl border border-zinc-900">
+                <p class="text-zinc-600 text-[10px] font-bold uppercase mb-3 tracking-[3px]">المقاسات المتاحة</p>
+                <div id="modal-sizes" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <button onclick="addToCartFromModal()" class="w-full btn-sonder text-white py-5 rounded-2xl font-black uppercase tracking-widest shadow-xl">أضف للسلة 🛒</button>
+        </div>
+    </div>
+
+    <div id="order-modal" class="fixed inset-0 bg-black/95 hidden flex items-center justify-center p-4 z-[100]">
+        <div class="admin-card p-10 rounded-[30px] w-full max-w-md border-t-8 border-sonder">
+            <h2 class="text-2xl font-black mb-8 text-center italic uppercase tracking-tighter">بيانات العميل 📦</h2>
+            <div class="space-y-4">
+                <input id="cust-name" type="text" placeholder="الاسم الكامل" class="w-full p-4 rounded-xl">
+                <input id="cust-phone" type="tel" placeholder="رقم الموبايل" class="w-full p-4 rounded-xl">
+                <input id="cust-wa" type="tel" placeholder="رقم الواتساب" class="w-full p-4 rounded-xl">
+                <button onclick="submitOrder()" class="w-full btn-sonder text-white py-5 rounded-xl font-black text-xl mt-4">تأكيد الطلب 🚀</button>
+                <button onclick="closeOrderModal()" class="w-full text-zinc-600 text-xs mt-4 uppercase">رجوع</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let ADMIN_PASSWORD = localStorage.getItem('adminPass_sonder') || "0000";
+        let products = JSON.parse(localStorage.getItem('myProducts_sonder')) || [];
+        let orders = JSON.parse(localStorage.getItem('myOrders_sonder')) || [];
+        let CURRENT_CURRENCY = localStorage.getItem('sonder_currency') || "$";
+        let cart = [];
+        let activeProduct = null;
+
+        function initCurrency() {
+            document.querySelectorAll('.currency-symbol').forEach(el => el.innerText = CURRENT_CURRENCY);
+            document.getElementById('admin-currency-select').value = CURRENT_CURRENCY;
+        }
+
+        function updateCurrencySetting() {
+            CURRENT_CURRENCY = document.getElementById('admin-currency-select').value;
+            localStorage.setItem('sonder_currency', CURRENT_CURRENCY);
+            document.querySelectorAll('.currency-symbol').forEach(el => el.innerText = CURRENT_CURRENCY);
+            renderProducts();
+        }
+
+        function checkAdminPassword() {
+            const pass = prompt("Sonder Security Code:");
+            if (pass === ADMIN_PASSWORD) showSection('admin');
+            else if (pass !== null) alert("Denied!");
+        }
+
+        function showSection(type) {
+            document.getElementById('customer-section').classList.toggle('hidden', type === 'admin');
+            document.getElementById('admin-section').classList.toggle('hidden', type === 'customer');
+            if(type === 'admin') renderOrders();
+            if(type === 'customer') renderProducts();
+        }
+
+        function clearEverything() {
+            if(confirm("مسح كل البيانات؟")) { localStorage.clear(); location.reload(); }
+        }
+
+        function adminAddProduct() {
+            const name = document.getElementById('p-name').value;
+            const price = document.getElementById('p-price').value;
+            const sizes = document.getElementById('p-sizes').value;
+            let img = document.getElementById('p-img1').value.trim();
+            if(!name || !price || !img) return alert("املاً البيانات!");
+            products.push({ id: Date.now(), name, price, sizes, images: [img] });
+            localStorage.setItem('myProducts_sonder', JSON.stringify(products));
+            alert("تم بنجاح!");
+            location.reload();
+        }
+
+        function renderProducts() {
+            const container = document.getElementById('products-list');
+            if (!products.length) {
+                container.innerHTML = '<p class="col-span-full text-center py-20 text-zinc-900 font-black italic text-4xl uppercase tracking-[15px]">Soon</p>';
+                return;
+            }
+            container.innerHTML = products.map(p => `
+                <div onclick="openProductModal(${p.id})" class="product-card rounded-2xl overflow-hidden group cursor-pointer">
+                    <div class="overflow-hidden aspect-[3/4]"><img src="${p.images[0]}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"></div>
+                    <div class="p-4 text-center">
+                        <h3 class="font-bold text-zinc-500 text-[10px] uppercase mb-1 tracking-widest">${p.name}</h3>
+                        <p class="text-white font-black text-xl italic">${CURRENT_CURRENCY}${p.price}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openProductModal(id) {
+            activeProduct = products.find(x => x.id === id);
+            document.getElementById('modal-name').innerText = activeProduct.name;
+            document.getElementById('modal-price').innerText = activeProduct.price;
+            document.getElementById('modal-images').innerHTML = `<img src="${activeProduct.images[0]}" class="w-full h-96 object-cover rounded-3xl shadow-2xl">`;
+            const sz = document.getElementById('modal-sizes');
+            sz.innerHTML = activeProduct.sizes ? activeProduct.sizes.split(',').map(s => `<span class="bg-white/5 border border-white/10 px-4 py-2 rounded-xl text-xs font-bold text-sonder">${s.trim()}</span>`).join('') : 'قطعة واحدة';
+            document.getElementById('product-modal').classList.remove('hidden');
+        }
+
+        function closeProductModal() { document.getElementById('product-modal').classList.add('hidden'); }
+
+        function addToCartFromModal() {
+            cart.push({name: activeProduct.name, price: activeProduct.price});
+            const total = cart.reduce((s, i) => s + parseFloat(i.price), 0);
+            document.getElementById('cart-total').innerText = total;
+            document.getElementById('btn-order').classList.remove('hidden');
+            closeProductModal();
+            alert("تمت الإضافة!");
+        }
+
+        function openOrderModal() { document.getElementById('order-modal').classList.remove('hidden'); }
+        function closeOrderModal() { document.getElementById('order-modal').classList.add('hidden'); }
+
+        function submitOrder() {
+            const n = document.getElementById('cust-name').value;
+            const p = document.getElementById('cust-phone').value;
+            const w = document.getElementById('cust-wa').value;
+            if(!n || !p || !w) return alert("بيانات ناقصة!");
+            orders.push({
+                id: Date.now(), customer: { n, p, w },
+                items: cart.map(i => i.name).join(' + '),
+                total: document.getElementById('cart-total').innerText,
+                currency: CURRENT_CURRENCY,
+                date: new Date().toLocaleTimeString('ar-EG')
+            });
+            localStorage.setItem('myOrders_sonder', JSON.stringify(orders));
+            alert("تم إرسال طلبك! 🚀");
+            cart = []; document.getElementById('cart-total').innerText = "0";
+            document.getElementById('btn-order').classList.add('hidden');
+            closeOrderModal();
+        }
+
+        function renderOrders() {
+            const container = document.getElementById('orders-list');
+            if(!orders.length) return container.innerHTML = '<p class="col-span-full text-center text-zinc-800 py-10 italic">Empty</p>';
+            container.innerHTML = orders.map(o => `
+                <div class="admin-card p-6 rounded-3xl relative">
+                    <button onclick="deleteOrder(${o.id})" class="absolute left-4 top-4 text-red-900 text-[10px] font-bold">حذف</button>
+                    <p class="font-black text-lg mb-1 italic text-white">${o.customer.n}</p>
+                    <p class="text-[10px] text-zinc-600 mb-4 tracking-widest">${o.customer.w}</p>
+                    <div class="bg-black p-4 rounded-2xl border border-zinc-900">
+                        <p class="text-zinc-400 text-xs mb-2">${o.items}</p>
+                        <p class="text-sonder font-black text-2xl uppercase italic tracking-tighter">المجموع: ${o.currency}${o.total}</p>
+                    </div>
+                    <a href="https://wa.me/${o.customer.w}" target="_blank" class="block text-center bg-white text-black py-4 rounded-xl mt-4 font-black uppercase text-xs hover:bg-sonder hover:text-white transition">واتساب العميل</a>
+                </div>
+            `).join('');
+        }
+
+        function deleteOrder(id) {
+            if(confirm("حذف؟")) {
+                orders = orders.filter(o => o.id !== id);
+                localStorage.setItem('myOrders_sonder', JSON.stringify(orders));
+                renderOrders();
+            }
+        }
+
+        function changePasswordUI() {
+            const n = prompt("New Code:");
+            if(n && n.length > 2) { ADMIN_PASSWORD = n; localStorage.setItem('adminPass_sonder', n); alert("Updated!"); }
+        }
+
+        initCurrency();
+        renderProducts();
+    </script>
+</body>
+</html>
